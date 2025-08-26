@@ -33,6 +33,15 @@
         </table>
     </div>
 
+    <!-- Spinner global -->
+    <div id="spinner" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999;">
+        <div class="position-absolute top-50 start-50 translate-middle">
+            <div class="spinner-border text-light" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal para agregar/editar producto -->
     <div class="modal fade" id="productModal" tabindex="-1">
         <div class="modal-dialog">
@@ -84,6 +93,22 @@
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
+            });
+
+            // Funciones para el spinner
+            function showSpinner() {
+                $('#spinner').fadeIn(200);
+            }
+
+            function hideSpinner() {
+                $('#spinner').fadeOut(200);
+            }
+
+            // Interceptar todas las llamadas AJAX
+            $(document).ajaxStart(function() {
+                showSpinner();
+            }).ajaxStop(function() {
+                hideSpinner();
             });
 
             // Función para limpiar errores
