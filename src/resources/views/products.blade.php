@@ -12,7 +12,7 @@
         <h1>Gestión de Productos</h1>
         
         <!-- Botón para agregar producto -->
-        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#productModal">
+        <button class="btn btn-primary mb-3 add-product" data-bs-toggle="modal" data-bs-target="#productModal">
             Agregar Producto
         </button>
 
@@ -107,8 +107,8 @@
             // Cargar productos al inicio
             loadProducts();
 
-            // Limpiar modal al abrirlo
-            $('#productModal').on('show.bs.modal', function() {
+            // Limpiar modal solo cuando se agrega un nuevo producto
+            $('.add-product').click(function() {
                 $('#productForm')[0].reset();
                 $('#productId').val('');
             });
@@ -144,16 +144,38 @@
             // Editar producto
             $(document).on('click', '.edit-product', function() {
                 const id = $(this).data('id');
-
-                console.log('data', $(this).data('id'));
+                console.log('ID del producto a editar:', id);
                 
                 $.get(`/products/${id}`, function(product) {
+                    console.log('Datos recibidos del servidor:', product);
+                    
+                    // Verificar que los datos lleguen correctamente
+                    if (!product) {
+                        console.error('No se recibieron datos del producto');
+                        return;
+                    }
+
+                    // Asignar valores y verificar cada asignación
                     $('#productId').val(product.id);
+                    console.log('ID asignado:', $('#productId').val());
+                    
                     $('#name').val(product.name);
+                    console.log('Nombre asignado:', $('#name').val());
+                    
                     $('#description').val(product.description);
+                    console.log('Descripción asignada:', $('#description').val());
+                    
                     $('#price').val(product.price);
+                    console.log('Precio asignado:', $('#price').val());
+                    
                     $('#stock').val(product.stock);
+                    console.log('Stock asignado:', $('#stock').val());
+
+                    // Abrir el modal después de asignar los valores
                     $('#productModal').modal('show');
+                }).fail(function(error) {
+                    console.error('Error al obtener el producto:', error);
+                    alert('Error al obtener los datos del producto');
                 });
             });
 
