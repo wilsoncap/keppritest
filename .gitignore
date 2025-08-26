@@ -1,0 +1,34 @@
+# Laravel dependencies
+src/vendor/
+src/node_modules/
+
+# Laravel environment files
+src/.env
+src/.env.backup
+src/.env.production
+
+# Laravel storage and public directories
+src/public/build
+src/public/hot
+src/public/storage
+src/storage/*.key
+src/storage/pail
+
+# Laravel generated files
+src/*.log
+src/.phpunit.result.cache
+src/Homestead.json
+src/Homestead.yaml
+src/.phpactor.json
+src/auth.json
+
+# IDE and editor files
+.fleet/
+.idea/
+.nova/
+.vscode/
+.zed/
+
+# OS generated files
+.DS_Store
+Thumbs.db
