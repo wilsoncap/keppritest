@@ -43,22 +43,27 @@
                 </div>
                 <div class="modal-body">
                     <form id="productForm">
+                        <div class="alert alert-danger" style="display: none;" id="errorMessages"></div>
                         <input type="hidden" id="productId">
                         <div class="mb-3">
                             <label class="form-label">Nombre</label>
                             <input type="text" class="form-control" id="name" required>
+                            <div class="invalid-feedback" id="nameError"></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Descripción</label>
                             <textarea class="form-control" id="description"></textarea>
+                            <div class="invalid-feedback" id="descriptionError"></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Precio</label>
                             <input type="number" class="form-control" id="price" step="0.01" required>
+                            <div class="invalid-feedback" id="priceError"></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Stock</label>
                             <input type="number" class="form-control" id="stock" required>
+                            <div class="invalid-feedback" id="stockError"></div>
                         </div>
                     </form>
                 </div>
@@ -78,6 +83,30 @@
             $.ajaxSetup({
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+
+            // Función para limpiar errores
+            function clearErrors() {
+                // Ocultar mensajes de error
+                $('.invalid-feedback').hide();
+                $('.alert-danger').hide();
+                // Remover clase de error de los inputs
+                $('.is-invalid').removeClass('is-invalid');
+            }
+
+            // Limpiar errores cuando se cierra el modal
+            $('#productModal').on('hidden.bs.modal', function () {
+                clearErrors();
+            });
+
+            // Limpiar error de campo individual al escribir
+            $('#productForm input, #productForm textarea').on('input', function() {
+                $(this).removeClass('is-invalid');
+                $(`#${this.id}Error`).hide();
+                // Si no hay más campos con error, ocultar mensaje general
+                if ($('.is-invalid').length === 0) {
+                    $('#errorMessages').hide();
                 }
             });
 
@@ -135,8 +164,25 @@
                         loadProducts();
                     },
                     error: function(xhr) {
+                        // Limpiar errores anteriores
+                        clearErrors();
+                        
                         const errors = xhr.responseJSON.errors;
-                        alert('Error: ' + Object.values(errors).join('\n'));
+                        if (errors) {
+                            // Mostrar errores en cada campo
+                            Object.keys(errors).forEach(field => {
+                                const errorMessage = errors[field][0]; // Tomar el primer mensaje de error
+                                const input = $(`#${field}`);
+                                const errorDiv = $(`#${field}Error`);
+                                
+                                input.addClass('is-invalid');
+                                errorDiv.text(errorMessage).show();
+                            });
+
+                            // Mostrar mensaje general de error
+                            const errorMessages = Object.values(errors).flat();
+                            $('#errorMessages').html(errorMessages.join('<br>')).show();
+                        }
                     }
                 });
             });
