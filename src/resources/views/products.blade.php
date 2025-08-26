@@ -86,6 +86,7 @@
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         $(document).ready(function() {
             // Token CSRF
@@ -187,6 +188,13 @@
                     success: function() {
                         $('#productModal').modal('hide');
                         loadProducts();
+                        Swal.fire({
+                            icon: 'success',
+                            title: productId ? 'Producto actualizado' : 'Producto creado',
+                            text: productId ? 'El producto se ha actualizado correctamente' : 'El producto se ha creado correctamente',
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
                     },
                     error: function(xhr) {
                         // Limpiar errores anteriores
@@ -196,7 +204,7 @@
                         if (errors) {
                             // Mostrar errores en cada campo
                             Object.keys(errors).forEach(field => {
-                                const errorMessage = errors[field][0]; // Tomar el primer mensaje de error
+                                const errorMessage = errors[field][0];
                                 const input = $(`#${field}`);
                                 const errorDiv = $(`#${field}Error`);
                                 
@@ -204,9 +212,14 @@
                                 errorDiv.text(errorMessage).show();
                             });
 
-                            // Mostrar mensaje general de error
+                            // Mostrar mensaje general de error con SweetAlert2
                             const errorMessages = Object.values(errors).flat();
-                            $('#errorMessages').html(errorMessages.join('<br>')).show();
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error de validación',
+                                html: errorMessages.join('<br>'),
+                                confirmButtonText: 'Entendido'
+                            });
                         }
                     }
                 });
@@ -252,16 +265,34 @@
 
             // Eliminar producto
             $(document).on('click', '.delete-product', function() {
-                if (confirm('¿Estás seguro de que deseas eliminar este producto?')) {
-                    const id = $(this).data('id');
-                    $.ajax({
-                        url: `/products/${id}`,
-                        method: 'DELETE',
-                        success: function() {
-                            loadProducts();
-                        }
-                    });
-                }
+                const id = $(this).data('id');
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: "Esta acción no se puede deshacer",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: `/products/${id}`,
+                            method: 'DELETE',
+                            success: function() {
+                                loadProducts();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Eliminado',
+                                    text: 'El producto ha sido eliminado correctamente',
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                });
+                            }
+                        });
+                    }
+                });
             });
         });
     </script>
